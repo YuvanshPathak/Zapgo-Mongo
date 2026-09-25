@@ -173,7 +173,7 @@ const handleVerifyBooking = async (booking) => {
 
     // 2) Client-side chain verification — independent of server trust
     if (!verifyChain(chain)) {
-      showToast("Chain invalid — ledger integrity failed.", "error");
+      showToast("Chain invalid - ledger integrity failed.", "error");
       return;
     }
 
@@ -195,14 +195,14 @@ const handleVerifyBooking = async (booking) => {
     // 4) Recompute hash client-side and compare stored hash
     const computed = computeHashForBlock(match);
     if (computed === match.hash) {
-      showToast("✓ Booking verified — chain valid.", "success");
+      showToast("Booking verified - chain valid.", "success");
     } else {
       showToast("Verification failed: hash mismatch.", "error");
       console.error('Stored:', match.hash, 'Computed:', computed);
     }
   } catch (err) {
     console.error('Verify failed:', err);
-    showToast("Verification failed — check console.", "error");
+    showToast("Verification failed - check console.", "error");
   }
 };
 
