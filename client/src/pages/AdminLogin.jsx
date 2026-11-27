@@ -3,31 +3,28 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../admin-login.css";
 import AdminParticles from "../components/AdminParticles";
-
-const ADMIN_CREDENTIALS = [
-  { username: "admin", password: "password123" },
-  { username: "YuvanshPathak", password: "12345678" },
-];
+import { adminLogin } from "../utils/api";
 
 export default function AdminLogin() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
 
-    const match = ADMIN_CREDENTIALS.find(
-      (c) => c.username === username && c.password === password
-    );
-
-    if (match) {
+    try {
+      const { token } = await adminLogin(username, password);
+      sessionStorage.setItem("adminToken", token);
       sessionStorage.setItem("isAdminLoggedIn", "true");
-      sessionStorage.setItem("adminSecret", "zapgo-admin-secret-2026");
       navigate("/admin/dashboard", { replace: true });
-    } else {
-      setError("Invalid username or password!");
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
     }
   };
 
@@ -67,8 +64,8 @@ export default function AdminLogin() {
 
             {error && <div className="error-message">{error}</div>}
 
-            <button type="submit" id="loginButton">
-              Login
+            <button type="submit" id="loginButton" disabled={submitting}>
+              {submitting ? "Logging in..." : "Login"}
             </button>
 
             <button

@@ -27,20 +27,47 @@ async function authFetch(path, options = {}) {
   return data;
 }
 
-// Admin fetch — uses shared admin secret from sessionStorage (no Firebase needed)
+/** Ends the admin session in this tab */
+export function clearAdminSession() {
+  sessionStorage.removeItem("adminToken");
+  sessionStorage.removeItem("isAdminLoggedIn");
+}
+
+function expireAdminSession() {
+  clearAdminSession();
+  window.location.replace("/admin");
+  throw new Error("Admin session expired. Please log in again.");
+}
+
+// Admin fetch — uses the short-lived token issued by the server at admin login
 async function adminFetch(path, options = {}) {
-  const secret = sessionStorage.getItem("adminSecret");
-  if (!secret) throw new Error("Not authenticated");
+  const token = sessionStorage.getItem("adminToken");
+  if (!token) expireAdminSession();
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${secret}`,
+      Authorization: `Bearer ${token}`,
       ...(options.headers || {}),
     },
   });
+  if (res.status === 401) expireAdminSession();
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+// ── Admin login ────────────────────────────────────────────────────────────
+
+/** Send admin credentials to the server; resolves with { token, expiresAt } */
+export async function adminLogin(username, password) {
+  const res = await fetch(`${BASE_URL}/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Login failed");
   return data;
 }
 
