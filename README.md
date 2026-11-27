@@ -14,7 +14,7 @@ Now migrated from a pure Firebase architecture to a robust **Node.js + Express +
 - **🔋 Auto-Stop Detection**: Automatically recommends charging stations based on vehicle range and battery levels.
 - **🔐 Multi-Role Auth**: 
   - **Users**: Secure Google OAuth and Email login via Firebase.
-  - **Admins**: Dedicated administrative portal with shared-secret verification.
+  - **Admins**: Dedicated administrative portal with server-side login and expiring tokens.
 - **🛠️ Station Management**: Full CRUD operations for EV charging stations.
 - **📊 Real-time Analytics**: Admin dashboard with booking trends and usage statistics powered by MongoDB aggregation pipelines and Chart.js.
 - **⛓️ Immutable Ledger**: Critical booking data is mirrored to a blockchain-inspired, tamper-evident ledger on MongoDB for verification.
@@ -74,7 +74,8 @@ Now migrated from a pure Firebase architecture to a robust **Node.js + Express +
    ```env
    MONGO_URI=mongodb://localhost:27017/zapgo
    PORT=5000
-   ADMIN_SECRET=your_admin_secret
+   ADMIN_USERS=username:strong-password
+   ADMIN_TOKEN_SECRET=random_string_of_at_least_32_characters
    FIREBASE_PROJECT_ID=...
    FIREBASE_CLIENT_EMAIL=...
    FIREBASE_PRIVATE_KEY="... (with \n)"
@@ -110,5 +111,5 @@ Now migrated from a pure Firebase architecture to a robust **Node.js + Express +
 
 ## 🛡️ Security
 - **JWT Verification**: Protected user routes verify Firebase ID tokens on every request.
-- **Admin Secret**: Admin-only operations use a dedicated shared-secret middleware for cross-origin security.
+- **Admin Login**: Credentials are checked on the server, and admin-only operations require a signed token that expires after 2 hours.
 - **CORS Enforcement**: Backend strictly restricts origins to the known frontend URL.

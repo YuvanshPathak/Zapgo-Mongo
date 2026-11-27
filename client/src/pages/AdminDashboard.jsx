@@ -13,6 +13,7 @@ import {
   updateStation,
   deleteStation,
   getAllLedgerBlocks,
+  clearAdminSession,
 } from "../utils/api";
 import Toast, { useToast } from "../components/Toast";
 import "../admin.css";
@@ -209,7 +210,7 @@ const handleVerifyBooking = async (booking) => {
 
 
   const handleLogout = () => {
-    sessionStorage.removeItem("isAdminLoggedIn");
+    clearAdminSession();
     navigate("/admin", { replace: true });
   };
 
