@@ -10,6 +10,7 @@ out/
 build/
 dist/
 dist-ssr/
+.vite/
 
 # --- SECRETS & ENVIRONMENT (CRITICAL) ---
 .env
