@@ -32,7 +32,7 @@ export default function MapPage() {
 
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [rangeKm, setRangeKm] = useState(250); // can be number or "" while editing
+  const [rangeKm, setRangeKm] = useState(300); // can be number or "" while editing
   const [initialCharge, setInitialCharge] = useState("");
   const [finalCharge, setFinalCharge] = useState("");
   const [hours, setHours] = useState("");
